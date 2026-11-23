@@ -7,7 +7,7 @@ import {
 
 const AuthContext = createContext(null);
 
-const API_URL = 'http://localhost:3000';
+import { API_URL } from '../utils/config';
 
 export function AuthProvider({ children }) {
   const [sesion, setSesion] = useState(null);

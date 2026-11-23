@@ -1,6 +1,4 @@
--- Sistema de Información Web para la Coordinación Operativa
--- Llantas y Servicios La Huerta
--- Angel
+SET NAMES utf8mb4;
 
 DROP DATABASE IF EXISTS llantera_lh;
 CREATE DATABASE llantera_lh
@@ -80,7 +78,8 @@ CREATE TABLE usuario (
   id_rol                  TINYINT UNSIGNED NOT NULL,
   activo                  BOOLEAN          NOT NULL DEFAULT TRUE,
   debe_cambiar_contrasena BOOLEAN          NOT NULL DEFAULT TRUE,
-  ultimo_acceso           DATETIME         NULL,
+  version_token           INT UNSIGNED     NOT NULL DEFAULT 0,
+  ultimo_acceso          DATETIME         NULL,
   fecha_creacion          DATETIME         NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id_usuario),
   UNIQUE KEY uq_usuario_usuario (usuario),
@@ -210,6 +209,19 @@ CREATE TABLE cobro_entrega (
   CONSTRAINT fk_cobro_registro  FOREIGN KEY (id_usuario_registro)  REFERENCES usuario (id_usuario)
 ) ENGINE=InnoDB;
 
+CREATE TABLE entrega_vehiculo (
+  id_entrega         INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  id_orden           INT UNSIGNED NOT NULL,
+  id_usuario_entrega INT UNSIGNED NOT NULL,
+  fecha_entrega      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  cliente_conforme   BOOLEAN      NOT NULL DEFAULT TRUE,
+  observaciones      VARCHAR(300) NULL,
+  PRIMARY KEY (id_entrega),
+  UNIQUE KEY uq_entrega_orden (id_orden),
+  CONSTRAINT fk_entrega_orden   FOREIGN KEY (id_orden)           REFERENCES orden_servicio (id_orden),
+  CONSTRAINT fk_entrega_usuario FOREIGN KEY (id_usuario_entrega) REFERENCES usuario (id_usuario)
+) ENGINE=InnoDB;
+
 CREATE TABLE notificacion (
   id_notificacion   INT UNSIGNED     NOT NULL AUTO_INCREMENT,
   id_orden          INT UNSIGNED     NOT NULL,
@@ -235,12 +247,10 @@ CREATE TABLE notificacion_lectura (
   CONSTRAINT fk_lectura_usuario      FOREIGN KEY (id_usuario)      REFERENCES usuario (id_usuario)
 ) ENGINE=InnoDB;
 
----------------------------------------------------------------------------------------------------------------------------------------
-
 INSERT INTO rol (id_rol, nombre, descripcion) VALUES
-  (1, 'Taller',              'Cambia estatus, registra diagnósticos, solicita piezas y avisa al terminar.'),
-  (2, 'Recepción',           'Registra clientes, vehículos y órdenes; atiende piezas, cobro y entrega; accede al inventario.'),
-  (3, 'Superadministradora', 'Funciones de Recepción, administración de usuarios y descuentos a clientes de mayoreo.');
+  (1, 'Mecánico',      'Cambia estatus, registra diagnósticos, solicita piezas y avisa al terminar.'),
+  (2, 'Cajero',        'Registra clientes, vehículos y órdenes; atiende piezas, cobro y entrega; accede al inventario.'),
+  (3, 'Administrador', 'Funciones de Cajero, administración de usuarios y descuentos a clientes de mayoreo.');
 
 INSERT INTO tipo_cliente (id_tipo_cliente, nombre) VALUES
   (1, 'Normal'),

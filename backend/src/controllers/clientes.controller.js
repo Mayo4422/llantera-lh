@@ -4,7 +4,7 @@ const {
   exigirId,
   textoObligatorio,
   textoOpcional,
-  booleano
+  booleanoEstricto
 } = require('../utils/comun');
 
 const REGEX_CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -171,7 +171,7 @@ const actualizarCliente = async (req, res) => {
 
 const cambiarEstadoCliente = async (req, res) => {
   const id = exigirId(req.params.id, 'El cliente');
-  const activo = booleano(req.body?.activo);
+  const activo = booleanoEstricto(req.body?.activo);
 
   if (!(await obtenerCliente(id))) {
     throw new ErrorApi(404, 'Cliente no encontrado');

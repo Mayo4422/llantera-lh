@@ -1,11 +1,12 @@
 
 import { useState } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import './Login.css';
 
 function Login() {
   const navigate = useNavigate();
+  const aviso = useLocation().state?.mensaje;
 
   const {
     iniciarSesion,
@@ -95,6 +96,19 @@ function Login() {
             disabled={cargando}
             required
           />
+
+          {aviso && !error && (
+            <p
+              role="status"
+              style={{
+                color: '#16a34a',
+                fontSize: '13px',
+                marginTop: '12px'
+              }}
+            >
+              {aviso}
+            </p>
+          )}
 
           {error && (
             <p

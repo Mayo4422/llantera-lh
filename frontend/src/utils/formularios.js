@@ -32,3 +32,20 @@ export const cuerpoVehiculo = (datos) => ({
   color: datos.color.trim(),
   placas: datos.placas.trim()
 });
+
+export const ORDEN_INICIAL = {
+  id_vehiculo: '',
+  id_categoria: '',
+  kilometraje_ingreso: '',
+  id_mecanico: '',
+  problema_reportado: '',
+  observaciones: '',
+  requiere_diagnostico: false
+};
+
+export const SOLICITUD_INICIAL = {
+  id_orden: '',
+  nombre_pieza: '',
+  cantidad: '1',
+  nota: ''
+};

@@ -48,7 +48,7 @@ const cambiarContrasena = async (req, res) => {
     );
 
     if (!coincide) {
-      return res.status(401).json({
+      return res.status(400).json({
         ok: false,
         mensaje: 'La contraseña actual es incorrecta'
       });

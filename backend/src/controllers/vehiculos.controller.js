@@ -4,7 +4,7 @@ const {
   exigirId,
 
   textoObligatorio,
-  booleano
+  booleanoEstricto
 } = require('../utils/comun');
 
 const CAMPOS_VEHICULO = `
@@ -180,7 +180,7 @@ const actualizarVehiculo = async (req, res) => {
 
 const cambiarEstadoVehiculo = async (req, res) => {
   const id = exigirId(req.params.id, 'El vehículo');
-  const activo = booleano(req.body?.activo);
+  const activo = booleanoEstricto(req.body?.activo);
 
   if (!(await obtenerVehiculo(id))) {
     throw new ErrorApi(404, 'Vehículo no encontrado');

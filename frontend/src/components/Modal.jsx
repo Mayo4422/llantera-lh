@@ -10,6 +10,7 @@ function Modal({
   onGuardar,
   guardando = false,
   textoGuardar = 'Guardar',
+  ancho = false,
   children
 }) {
   const tituloId = useId();
@@ -45,7 +46,7 @@ function Modal({
       }}
     >
       <div
-        className="modal-contenido"
+        className={ancho ? 'modal-contenido modal-ancho' : 'modal-contenido'}
         role="dialog"
         aria-modal="true"
         aria-labelledby={tituloId}

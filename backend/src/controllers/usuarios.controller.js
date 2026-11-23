@@ -415,7 +415,26 @@ const restablecerContrasena = async (req, res) => {
   }
 };
 
+const listarRoles = async (req, res) => {
+  try {
+    const [roles] = await pool.execute(
+      `SELECT r.id_rol, r.nombre, r.descripcion,
+              COUNT(u.id_usuario) AS total_usuarios,
+              COALESCE(SUM(u.activo = 1), 0) AS usuarios_activos
+       FROM rol r
+       LEFT JOIN usuario u ON u.id_rol = r.id_rol
+       GROUP BY r.id_rol, r.nombre, r.descripcion
+       ORDER BY r.id_rol DESC`
+    );
+
+    return res.json({ ok: true, roles });
+  } catch (error) {
+    return responderError(res, error);
+  }
+};
+
 module.exports = {
+  listarRoles,
   listarUsuarios,
   consultarUsuario,
   crearUsuario,

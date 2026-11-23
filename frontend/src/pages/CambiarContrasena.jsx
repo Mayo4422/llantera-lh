@@ -6,7 +6,7 @@ import './Login.css';
 
 function CambiarContrasena() {
   const navigate = useNavigate();
-  const { token, cerrarSesion, actualizarUsuario } = useAuth();
+  const { peticion, cerrarSesion } = useAuth();
 
   const [actual, setActual] = useState('');
   const [nueva, setNueva] = useState('');
@@ -26,36 +26,23 @@ function CambiarContrasena() {
     setCargando(true);
 
     try {
-      const respuesta = await fetch(
-        'http://localhost:3000/api/auth/cambiar-contrasena',
-        {
-          method: 'PATCH',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`
-          },
-          body: JSON.stringify({
-            contrasenaActual: actual,
-            contrasenaNueva: nueva
-          })
+      const datos = await peticion('/auth/cambiar-contrasena', {
+        method: 'PATCH',
+        body: {
+          contrasenaActual: actual,
+          contrasenaNueva: nueva
         }
-      );
-
-      const datos = await respuesta.json();
-
-      if (!respuesta.ok) {
-        throw new Error(datos.mensaje);
-      }
-
-      actualizarUsuario({
-        debe_cambiar_contrasena: false
       });
 
       setActual('');
       setNueva('');
       setConfirmacion('');
 
-      navigate('/panel', { replace: true });
+      cerrarSesion();
+      navigate('/', {
+        replace: true,
+        state: { mensaje: datos.mensaje }
+      });
     } catch (err) {
       setError(err.message || 'Error al cambiar contraseña');
     } finally {

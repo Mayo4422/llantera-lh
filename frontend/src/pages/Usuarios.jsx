@@ -3,7 +3,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import Modal from '../components/Modal';
 import FormularioUsuario from './FormularioUsuario';
 import { useAuth } from '../context/AuthContext';
-import { usuariosService } from '../services/usuarios.service';
 
 import {
   Users,
@@ -45,7 +44,7 @@ function obtenerRol(usuario) {
 }
 
 function Usuarios() {
-  const { token, usuario: usuarioActual } = useAuth();
+  const { peticion, usuario: usuarioActual } = useAuth();
 
   const [usuarios, setUsuarios] = useState([]);
   const [cargando, setCargando] = useState(true);
@@ -69,35 +68,18 @@ function Usuarios() {
     setError('');
 
     try {
-      const datos = await usuariosService.listar(token);
-
-      const lista = Array.isArray(datos.usuarios)
-        ? datos.usuarios
-        : Array.isArray(datos.datos)
-          ? datos.datos
-          : Array.isArray(datos.data)
-            ? datos.data
-            : null;
-
-      if (!lista) {
-        throw new Error(
-          'La API no devolvió una lista de usuarios válida'
-        );
-      }
-
-      setUsuarios(lista);
+      const datos = await peticion('/usuarios');
+      setUsuarios(datos.usuarios);
     } catch (err) {
       setError(err.message);
     } finally {
       setCargando(false);
     }
-  }, [token]);
+  }, [peticion]);
 
   useEffect(() => {
-    if (token) {
-      cargarUsuarios();
-    }
-  }, [token, cargarUsuarios]);
+    cargarUsuarios();
+  }, [cargarUsuarios]);
 
   const estadisticas = useMemo(() => {
     return {
@@ -213,21 +195,17 @@ function Usuarios() {
 
     try {
       if (usuarioEditando) {
-        await usuariosService.actualizar(
-          usuarioEditando.id_usuario,
-          datosUsuario,
-          token
-        );
+        await peticion(`/usuarios/${usuarioEditando.id_usuario}`, {
+          method: 'PUT',
+          body: datosUsuario
+        });
 
         setMensaje('Usuario actualizado correctamente');
       } else {
-        await usuariosService.crear(
-          {
-            ...datosUsuario,
-            contrasena: formulario.contrasena
-          },
-          token
-        );
+        await peticion('/usuarios', {
+          method: 'POST',
+          body: { ...datosUsuario, contrasena: formulario.contrasena }
+        });
 
         setMensaje('Usuario creado correctamente');
       }
@@ -269,11 +247,10 @@ function Usuarios() {
     setMensaje('');
 
     try {
-      await usuariosService.cambiarEstado(
-        usuario.id_usuario,
-        activoActual ? 0 : 1,
-        token
-      );
+      await peticion(`/usuarios/${usuario.id_usuario}/estado`, {
+        method: 'PATCH',
+        body: { activo: !activoActual }
+      });
 
       setMensaje(
         `Usuario ${activoActual ? 'desactivado' : 'activado'} correctamente`
@@ -328,11 +305,10 @@ function Usuarios() {
     setMensaje('');
 
     try {
-      await usuariosService.restablecerContrasena(
-        usuario.id_usuario,
-        nuevaContrasena,
-        token
-      );
+      await peticion(`/usuarios/${usuario.id_usuario}/contrasena`, {
+        method: 'PATCH',
+        body: { contrasena: nuevaContrasena }
+      });
 
       setMensaje(
         'Contraseña restablecida. El usuario deberá cambiarla al iniciar sesión.'

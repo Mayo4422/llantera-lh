@@ -1,9 +1,28 @@
-import {
-  Shield,
-  Users
-} from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { Shield, Users } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 
 function Roles() {
+  const { peticion } = useAuth();
+  const [roles, setRoles] = useState([]);
+  const [error, setError] = useState('');
+
+  const cargar = useCallback(async () => {
+    try {
+      const datos = await peticion('/usuarios/roles');
+      setRoles(datos.roles);
+      setError('');
+    } catch (err) {
+      setError(err.message);
+    }
+  }, [peticion]);
+
+  useEffect(() => {
+    cargar();
+  }, [cargar]);
+
+  const asignados = roles.reduce((suma, r) => suma + Number(r.total_usuarios), 0);
+
   return (
     <div className="contenedor">
 
@@ -11,17 +30,19 @@ function Roles() {
         <div>
           <h1>Roles</h1>
           <p>
-            Administración de roles y permisos del sistema
+            Roles del sistema y personal asignado a cada uno
           </p>
         </div>
       </div>
+
+      {error && <p role="alert" className="mensaje-error">{error}</p>}
 
       <div className="estadisticas estadisticas-roles">
 
         <div className="tarjeta-estadistica">
           <div>
             <p>Roles del sistema</p>
-            <h2>3</h2>
+            <h2>{roles.length}</h2>
           </div>
           <Shield size={24} />
         </div>
@@ -29,7 +50,7 @@ function Roles() {
         <div className="tarjeta-estadistica">
           <div>
             <p>Usuarios asignados</p>
-            <h2>0</h2>
+            <h2>{asignados}</h2>
           </div>
           <Users size={24} />
         </div>
@@ -41,7 +62,7 @@ function Roles() {
         <div className="tabla-encabezado">
           <div>
             <h3>Lista de roles</h3>
-            <p>Roles disponibles para el personal</p>
+            <p>Los roles se asignan al crear o editar un usuario</p>
           </div>
         </div>
 
@@ -56,37 +77,21 @@ function Roles() {
           </thead>
 
           <tbody>
-
-            <tr>
-              <td>
-                <span className="etiqueta-rol">
-                  Administrador
-                </span>
-              </td>
-              <td>Administración del sistema</td>
-              <td>0</td>
-            </tr>
-
-            <tr>
-              <td>
-                <span className="etiqueta-rol">
-                  Mecánico
-                </span>
-              </td>
-              <td>Operación de servicios</td>
-              <td>0</td>
-            </tr>
-
-            <tr>
-              <td>
-                <span className="etiqueta-rol">
-                  Cajero
-                </span>
-              </td>
-              <td>Cobros y entregas</td>
-              <td>0</td>
-            </tr>
-
+            {roles.map((r) => (
+              <tr key={r.id_rol}>
+                <td>
+                  <span className="etiqueta-rol">
+                    {r.nombre}
+                  </span>
+                </td>
+                <td>{r.descripcion}</td>
+                <td>
+                  {Number(r.total_usuarios)}
+                  {Number(r.total_usuarios) !== Number(r.usuarios_activos) &&
+                    ` (${Number(r.usuarios_activos)} activos)`}
+                </td>
+              </tr>
+            ))}
           </tbody>
 
         </table>

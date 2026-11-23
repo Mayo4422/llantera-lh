@@ -112,7 +112,7 @@ function Vehiculos() {
     try {
       const datos = await peticion(`/vehiculos/${v.id_vehiculo}/estado`, {
         method: 'PATCH',
-        body: { activo: activo ? 0 : 1 }
+        body: { activo: !activo }
       });
       setMensaje(datos.mensaje);
       setError('');

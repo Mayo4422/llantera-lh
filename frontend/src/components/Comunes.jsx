@@ -13,6 +13,17 @@ export function Etiqueta({ texto, color = '#64748B' }) {
   );
 }
 
+const COLORES_SOLICITUD = {
+  1: '#2563EB',
+  2: '#F59E0B',
+  3: '#DC2626',
+  4: '#16A34A'
+};
+
+export function EtiquetaSolicitud({ id, texto }) {
+  return <Etiqueta texto={texto} color={COLORES_SOLICITUD[id]} />;
+}
+
 export function Mensajes({ error, mensaje }) {
   return (
     <>

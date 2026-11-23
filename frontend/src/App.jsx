@@ -19,13 +19,16 @@ import {
   History,
   LogOut,
   Search,
-  Bell
+  Bell,
+  ShieldCheck
 } from 'lucide-react';
 
 import {
   AuthProvider,
   useAuth
 } from './context/AuthContext';
+import CampanaNotificaciones from './components/CampanaNotificaciones';
+import Taller from './taller/Taller';
 import CambiarContrasena from './pages/CambiarContrasena';
 import Login from './pages/Login';
 import Usuarios from './pages/Usuarios';
@@ -39,6 +42,7 @@ import ControlEntregas from './pages/ControlEntregas';
 import PanelPrincipal from './pages/PanelPrincipal';
 import Notificaciones from './pages/Notificaciones';
 import HistorialOrdenes from './pages/HistorialOrdenes';
+import Garantias from './pages/Garantias';
 import NoEncontrado from './pages/NoEncontrado';
 
 import './App.css';
@@ -111,6 +115,11 @@ const gruposMenu = [
         ruta: '/historial',
         nombre: 'Historial de órdenes',
         icono: History
+      },
+      {
+        ruta: '/garantias',
+        nombre: 'Garantías',
+        icono: ShieldCheck
       },
       {
         ruta: '/notificaciones',
@@ -204,6 +213,9 @@ function EstructuraSistema() {
         path="/*"
         element={
           <RutaProtegida>
+            {usuario?.rol === 'Mecánico' ? (
+              <Taller />
+            ) : (
             <div className="sistema">
               <aside className="menu-lateral">
                 <div className="menu-logo">
@@ -280,24 +292,28 @@ function EstructuraSistema() {
 
               <div className="contenido-principal">
                 <header className="barra-superior">
-                  <div className="buscador">
+                  <form
+                    className="buscador"
+                    role="search"
+                    onSubmit={(event) => {
+                      event.preventDefault();
+                      const texto = event.currentTarget.elements.q.value.trim();
+                      if (texto) {
+                        navigate(`/ordenes?q=${encodeURIComponent(texto)}`);
+                      }
+                    }}
+                  >
                     <Search size={18} />
                     <input
-                      type="text"
-                      placeholder="Buscar en el sistema..."
-                      aria-label="Buscar en el sistema"
+                      type="search"
+                      name="q"
+                      placeholder="Buscar orden por folio, cliente o placas..."
+                      aria-label="Buscar órdenes"
                     />
-                  </div>
+                  </form>
 
                   <div className="barra-usuario">
-                    <NavLink
-                      to="/notificaciones"
-                      className="enlace-notificaciones"
-                      aria-label="Ver notificaciones"
-                      title="Notificaciones"
-                    >
-                      <Bell size={20} />
-                    </NavLink>
+                    <CampanaNotificaciones />
 
                     <div className="usuario-avatar">
                       {iniciales}
@@ -403,6 +419,11 @@ function EstructuraSistema() {
                     />
 
                     <Route
+                      path="/garantias"
+                      element={<Garantias />}
+                    />
+
+                    <Route
                       path="/notificaciones"
                       element={<Notificaciones />}
                     />
@@ -415,6 +436,7 @@ function EstructuraSistema() {
                 </main>
               </div>
             </div>
+            )}
           </RutaProtegida>
         }
       />

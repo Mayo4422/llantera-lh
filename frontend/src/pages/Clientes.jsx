@@ -150,7 +150,7 @@ function Clientes() {
     try {
       const datos = await peticion(`/clientes/${cliente.id_cliente}/estado`, {
         method: 'PATCH',
-        body: { activo: activo ? 0 : 1 }
+        body: { activo: !activo }
       });
       setMensaje(datos.mensaje);
       setError('');
