@@ -37,7 +37,7 @@ function DetalleOrden({ idOrden, onCerrar, onCambio }) {
 
   const rol = usuario?.rol;
   const esMecanico = rol === 'Mecánico';
-  const esCaja = rol === 'Cajero' || rol === 'Administrador';
+  const esRecepcion = rol === 'Recepción' || rol === 'Administrador';
   const esTaller = rol === 'Mecánico' || rol === 'Administrador';
 
   const cargar = useCallback(async () => {
@@ -115,7 +115,7 @@ function DetalleOrden({ idOrden, onCerrar, onCambio }) {
         cantidad,
         nota: pieza.nota.trim()
       }
-    }, 'Solicitud enviada a caja');
+    }, 'Solicitud enviada a recepción');
 
     if (listo) setPieza({ nombre_pieza: '', cantidad: '1', nota: '' });
   };
@@ -170,7 +170,7 @@ function DetalleOrden({ idOrden, onCerrar, onCambio }) {
             <section className="detalle-seccion">
               <h4><Wrench size={16} /> Acciones</h4>
 
-              {esCaja && (
+              {esRecepcion && (
                 <div className="fila-accion">
                   <label htmlFor="detalle-mecanico">Mecánico asignado</label>
                   <select
@@ -234,7 +234,7 @@ function DetalleOrden({ idOrden, onCerrar, onCambio }) {
                   </div>
                   {idEstatus === ESTATUS.TERMINADO && (
                     <small className="ayuda">
-                      La orden está lista. Caja registra el cobro y la entrega en Control de entregas.
+                      La orden está lista. Recepción registra el cobro y la entrega en Control de entregas.
                     </small>
                   )}
                 </div>
@@ -267,7 +267,7 @@ function DetalleOrden({ idOrden, onCerrar, onCambio }) {
 
               {esTaller && ESTATUS_SERVICIO.includes(idEstatus) && (
                 <div className="bloque-estatus">
-                  <label><Package size={15} /> Solicitar pieza a caja</label>
+                  <label><Package size={15} /> Solicitar pieza a recepción</label>
                   <div className="formulario-columnas columnas-pieza">
                     <input
                       type="text"

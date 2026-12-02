@@ -16,3 +16,4 @@ coverage/
 *.bak
 
 .vscode/
+.claude/

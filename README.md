@@ -1,4 +1,4 @@
-# SIGAT — Llantas y Servicios La Huerta
+# Llantas y Servicios La Huerta
 
 Sistema web para coordinar la recepción, el servicio en taller, las solicitudes de piezas, el cobro y la entrega de vehículos.
 
@@ -33,9 +33,9 @@ El usuario inicial es `admin` (Administrador); el sistema pide cambiar su contra
 | Rol | Puede |
 | --- | --- |
 | Mecánico | Tomar órdenes, cambiar estatus, registrar diagnóstico y solicitar piezas |
-| Cajero | Registrar clientes, vehículos y órdenes; atender piezas; cobrar y entregar |
-| Administrador | Todo lo del Cajero, administrar usuarios, autorizar piezas y aplicar descuentos a clientes de mayoreo |
+| Recepción | Registrar clientes, vehículos y órdenes; atender piezas; cobrar y entregar |
+| Administrador | Todo lo de Recepción, administrar usuarios, autorizar piezas y aplicar descuentos a clientes de mayoreo |
 
 ## Flujo de una orden
 
-Recibido → En diagnóstico → En proceso ⇄ Esperando refacción → Terminado → (cobro) → Entregado. Caja o administración pueden cancelar con motivo mientras la orden esté abierta.
+Recibido → En diagnóstico → En proceso ⇄ Esperando refacción → Terminado → (cobro) → Entregado. Recepción o administración pueden cancelar con motivo mientras la orden esté abierta.

@@ -7,7 +7,7 @@ const router = express.Router();
 router.use(verificarToken);
 
 router.get('/', manejar(c.listarCatalogos));
-router.post('/marcas', permitirRoles('Administrador', 'Cajero'), manejar(c.crearMarca));
-router.post('/modelos', permitirRoles('Administrador', 'Cajero'), manejar(c.crearModelo));
+router.post('/marcas', permitirRoles('Administrador', 'Recepción'), manejar(c.crearMarca));
+router.post('/modelos', permitirRoles('Administrador', 'Recepción'), manejar(c.crearModelo));
 
 module.exports = router;

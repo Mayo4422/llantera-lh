@@ -56,15 +56,15 @@ const resumen = async (req, res) => {
     parametros
   );
 
-  const mostrarCaja = !esMecanico;
+  const mostrarRecepcion = !esMecanico;
 
   res.json({
     ok: true,
     ordenes: conteos,
     piezas_pendientes: Number(piezas.pendientes),
     por_cobrar: Number(porCobrar.total),
-    cobros_hoy: mostrarCaja ? Number(cobros.cobros_hoy) : null,
-    ingreso_hoy: mostrarCaja ? Number(cobros.ingreso_hoy) : null,
+    cobros_hoy: mostrarRecepcion ? Number(cobros.cobros_hoy) : null,
+    ingreso_hoy: mostrarRecepcion ? Number(cobros.ingreso_hoy) : null,
     actividad
   });
 };

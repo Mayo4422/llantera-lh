@@ -483,7 +483,7 @@ const registrarDiagnostico = async (req, res) => {
       idOrden: id,
       tipo: 'CAMBIO_ESTATUS',
       mensaje: `Diagnóstico registrado en la orden ${folio(id)}`,
-      idRolDestino: ROLES.CAJERO,
+      idRolDestino: ROLES.RECEPCION,
       idUsuarioOrigen: req.usuario.id_usuario
     });
   });
@@ -505,8 +505,8 @@ const cambiarEstatus = async (req, res) => {
   }
 
   if (nuevo === ESTATUS.CANCELADO) {
-    if (!esRol(req, 'Administrador', 'Cajero')) {
-      throw new ErrorApi(403, 'Solo caja o administración pueden cancelar órdenes');
+    if (!esRol(req, 'Administrador', 'Recepción')) {
+      throw new ErrorApi(403, 'Solo recepción o administración pueden cancelar órdenes');
     }
 
     if (!comentario || comentario.length < 5) {
@@ -585,11 +585,11 @@ const cambiarEstatus = async (req, res) => {
         idOrden: id,
         tipo: 'VEHICULO_TERMINADO',
         mensaje: `El vehículo de la orden ${folio(id)} está listo para cobro y entrega`,
-        idRolDestino: ROLES.CAJERO,
+        idRolDestino: ROLES.RECEPCION,
         idUsuarioOrigen: req.usuario.id_usuario
       });
     } else {
-      const destino = esRol(req, 'Mecánico') ? ROLES.CAJERO : ROLES.MECANICO;
+      const destino = esRol(req, 'Mecánico') ? ROLES.RECEPCION : ROLES.MECANICO;
 
       await notificar(conexion, {
         idOrden: id,

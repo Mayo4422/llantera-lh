@@ -6,7 +6,7 @@ const { manejar } = require('../utils/comun');
 
 const router = express.Router();
 router.use(verificarToken);
-router.use(permitirRoles('Administrador', 'Cajero'));
+router.use(permitirRoles('Administrador', 'Recepción'));
 
 router.get('/', manejar(c.listarEntregas));
 router.post('/:id/cobro', manejar(c.registrarCobro));

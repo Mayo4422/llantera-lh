@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 import Modal from '../components/Modal';
+import ModalEliminar from '../components/ModalEliminar';
 import FormularioCliente from './FormularioCliente';
 import { useAuth } from '../context/AuthContext';
 import { useCatalogos } from '../hooks/useCatalogos';
@@ -26,7 +27,9 @@ const FORMULARIO_INICIAL = {
 };
 
 function Clientes() {
-  const { peticion } = useAuth();
+  const { peticion, usuario } = useAuth();
+  const esAdministrador = usuario?.rol === 'Administrador';
+  const [porEliminar, setPorEliminar] = useState(null);
   const { catalogos } = useCatalogos();
 
   const [clientes, setClientes] = useState([]);
@@ -160,6 +163,19 @@ function Clientes() {
     }
   };
 
+  const eliminar = async (contrasena) => {
+    const datos = await peticion(`/clientes/${porEliminar.id_cliente}`, {
+      method: 'DELETE',
+      body: { contrasena_administrador: contrasena }
+    });
+    setPorEliminar(null);
+    setMensaje(datos.mensaje);
+    setError('');
+    await cargar();
+  };
+
+  const cerrarEliminar = useCallback(() => setPorEliminar(null), []);
+
   const totalVehiculos = clientes.reduce((suma, c) => suma + Number(c.total_vehiculos || 0), 0);
 
   return (
@@ -287,6 +303,15 @@ function Clientes() {
                           >
                             {activo ? 'Desactivar' : 'Activar'}
                           </button>
+                          {esAdministrador && (
+                            <button
+                              type="button"
+                              className="boton-peligro"
+                              onClick={() => setPorEliminar(cliente)}
+                            >
+                              Eliminar
+                            </button>
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -317,6 +342,16 @@ function Clientes() {
           }}
         />
       </Modal>
+
+      {porEliminar && (
+        <ModalEliminar
+          abierto
+          titulo={`Eliminar a ${porEliminar?.nombre_completo || ''}`}
+          aviso="Se borrará al cliente junto con todos sus vehículos, órdenes de servicio, cobros, entregas, solicitudes de piezas y avisos."
+          onCerrar={cerrarEliminar}
+          onConfirmar={eliminar}
+        />
+      )}
     </div>
   );
 }

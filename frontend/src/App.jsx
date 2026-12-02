@@ -77,13 +77,13 @@ const gruposMenu = [
         ruta: '/clientes',
         nombre: 'Clientes',
         icono: Contact,
-        roles: ['Administrador', 'Cajero']
+        roles: ['Administrador', 'Recepción']
       },
       {
         ruta: '/vehiculos',
         nombre: 'Vehículos',
         icono: CarFront,
-        roles: ['Administrador', 'Cajero']
+        roles: ['Administrador', 'Recepción']
       }
     ]
   },
@@ -104,7 +104,7 @@ const gruposMenu = [
         ruta: '/entregas',
         nombre: 'Control de entregas',
         icono: CarFront,
-        roles: ['Administrador', 'Cajero']
+        roles: ['Administrador', 'Recepción']
       }
     ]
   },
@@ -363,7 +363,7 @@ function EstructuraSistema() {
                       path="/clientes"
                       element={
                         <RutaProtegida
-                          roles={['Administrador', 'Cajero']}
+                          roles={['Administrador', 'Recepción']}
                         >
                           <Clientes />
                         </RutaProtegida>
@@ -374,7 +374,7 @@ function EstructuraSistema() {
                       path="/clientes/:id"
                       element={
                         <RutaProtegida
-                          roles={['Administrador', 'Cajero']}
+                          roles={['Administrador', 'Recepción']}
                         >
                           <DetalleCliente />
                         </RutaProtegida>
@@ -385,7 +385,7 @@ function EstructuraSistema() {
                       path="/vehiculos"
                       element={
                         <RutaProtegida
-                          roles={['Administrador', 'Cajero']}
+                          roles={['Administrador', 'Recepción']}
                         >
                           <Vehiculos />
                         </RutaProtegida>
@@ -406,7 +406,7 @@ function EstructuraSistema() {
                       path="/entregas"
                       element={
                         <RutaProtegida
-                          roles={['Administrador', 'Cajero']}
+                          roles={['Administrador', 'Recepción']}
                         >
                           <ControlEntregas />
                         </RutaProtegida>

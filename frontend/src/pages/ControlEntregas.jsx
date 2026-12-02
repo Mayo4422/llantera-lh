@@ -178,7 +178,7 @@ function ControlEntregas() {
       <div className="encabezado-pagina">
         <div>
           <h1>Control de entregas</h1>
-          <p>Cobro en caja y entrega de los vehículos terminados</p>
+          <p>Cobro en recepción y entrega de los vehículos terminados</p>
         </div>
       </div>
 
@@ -198,7 +198,7 @@ function ControlEntregas() {
         <div>
           <strong>Proceso de entrega</strong>
           <p>
-            Cuando el mecánico marca la orden como Terminado, caja recibe una notificación.
+            Cuando el mecánico marca la orden como Terminado, recepción recibe una notificación.
             Primero se registra el cobro con el código de la nota y después se confirma la
             entrega. El sistema no permite entregar un vehículo sin cobro registrado.
           </p>

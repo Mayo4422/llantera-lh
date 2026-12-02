@@ -2,7 +2,7 @@ const { emitirNotificacion } = require('../sockets/tiempoReal');
 
 const ROLES = {
   MECANICO: 1,
-  CAJERO: 2,
+  RECEPCION: 2,
   ADMINISTRADOR: 3
 };
 

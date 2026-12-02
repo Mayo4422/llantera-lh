@@ -27,7 +27,7 @@ function OrdenesServicio() {
   const { catalogos } = useCatalogos();
   const [parametros, setParametros] = useSearchParams();
 
-  const esCaja = usuario?.rol === 'Cajero' || usuario?.rol === 'Administrador';
+  const esRecepcion = usuario?.rol === 'Recepción' || usuario?.rol === 'Administrador';
 
   const [ordenes, setOrdenes] = useState([]);
   const [vehiculos, setVehiculos] = useState([]);
@@ -187,7 +187,7 @@ function OrdenesServicio() {
           </p>
         </div>
 
-        {esCaja && (
+        {esRecepcion && (
           <button type="button" className="boton-nuevo" onClick={abrirNuevo}>
             <Plus size={18} />
             Nueva orden
@@ -271,7 +271,7 @@ function OrdenesServicio() {
                   columnas={8}
                   icono={ClipboardList}
                   titulo="No hay órdenes para mostrar"
-                  texto={esCaja ? 'Registra una orden con “Nueva orden”.' : 'Cuando caja registre órdenes aparecerán aquí.'}
+                  texto={esRecepcion ? 'Registra una orden con “Nueva orden”.' : 'Cuando recepción registre órdenes aparecerán aquí.'}
                 />
               ) : (
                 filtradas.map((o) => (
@@ -299,7 +299,7 @@ function OrdenesServicio() {
                         >
                           <Eye size={16} />
                         </button>
-                        {esCaja && Number(o.id_estatus) < ESTATUS.ENTREGADO && (
+                        {esRecepcion && Number(o.id_estatus) < ESTATUS.ENTREGADO && (
                           <button
                             type="button"
                             className="boton-icono"

@@ -21,12 +21,13 @@ const FORMULARIO_INICIAL = {
   nombre_completo: '',
   usuario: '',
   contrasena: '',
-  id_rol: ''
+  id_rol: '',
+  contrasena_administrador: ''
 };
 
 const NOMBRES_ROLES = {
   1: 'Mecánico',
-  2: 'Cajero',
+  2: 'Recepción',
   3: 'Administrador'
 };
 
@@ -128,7 +129,8 @@ function Usuarios() {
       nombre_completo: usuario.nombre_completo || '',
       usuario: usuario.usuario || '',
       contrasena: '',
-      id_rol: String(usuario.id_rol || '')
+      id_rol: String(usuario.id_rol || ''),
+      contrasena_administrador: ''
     });
 
     setErrorFormulario('');
@@ -185,10 +187,25 @@ function Usuarios() {
       }
     }
 
+    // Crear un Administrador o cambiar a alguien a Administrador pide la contraseña de la sesión
+    const pedirConfirmacion =
+      idRol === 3 &&
+      (!usuarioEditando || Number(usuarioEditando.id_rol) !== 3);
+
+    if (pedirConfirmacion && !formulario.contrasena_administrador) {
+      setErrorFormulario(
+        'Escribe tu contraseña para confirmar el rol de administrador'
+      );
+      return;
+    }
+
     const datosUsuario = {
       nombre_completo: nombre,
       usuario: nombreUsuario,
-      id_rol: idRol
+      id_rol: idRol,
+      ...(pedirConfirmacion && {
+        contrasena_administrador: formulario.contrasena_administrador
+      })
     };
 
     setGuardando(true);
@@ -429,8 +446,8 @@ function Usuarios() {
               <option value="mecánico">
                 Mecánico
               </option>
-              <option value="cajero">
-                Cajero
+              <option value="recepción">
+                Recepción
               </option>
             </select>
           </div>
@@ -552,6 +569,7 @@ function Usuarios() {
           valores={formulario}
           onChange={setFormulario}
           editando={Boolean(usuarioEditando)}
+          rolOriginal={usuarioEditando ? String(usuarioEditando.id_rol) : ''}
           error={errorFormulario}
         />
       </Modal>

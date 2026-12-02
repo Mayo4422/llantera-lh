@@ -249,8 +249,8 @@ CREATE TABLE notificacion_lectura (
 
 INSERT INTO rol (id_rol, nombre, descripcion) VALUES
   (1, 'Mecánico',      'Cambia estatus, registra diagnósticos, solicita piezas y avisa al terminar.'),
-  (2, 'Cajero',        'Registra clientes, vehículos y órdenes; atiende piezas, cobro y entrega; accede al inventario.'),
-  (3, 'Administrador', 'Funciones de Cajero, administración de usuarios y descuentos a clientes de mayoreo.');
+  (2, 'Recepción',        'Registra clientes, vehículos y órdenes; atiende piezas, cobro y entrega; accede al inventario.'),
+  (3, 'Administrador', 'Funciones de Recepción, administración de usuarios y descuentos a clientes de mayoreo.');
 
 INSERT INTO tipo_cliente (id_tipo_cliente, nombre) VALUES
   (1, 'Normal'),

@@ -192,7 +192,7 @@ const crearSolicitud = async (req, res) => {
       idOrden,
       tipo: 'PIEZA_SOLICITADA',
       mensaje: `Se solicitó ${cantidad} x ${nombrePieza} para la orden ${folio(idOrden)}`,
-      idRolDestino: ROLES.CAJERO,
+      idRolDestino: ROLES.RECEPCION,
       idUsuarioOrigen: req.usuario.id_usuario
     });
 

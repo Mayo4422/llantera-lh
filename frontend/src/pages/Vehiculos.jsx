@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { CarFront, CheckCircle2, Users, Search, Plus, Pencil, RefreshCw, Tag } from 'lucide-react';
 
 import Modal from '../components/Modal';
+import ModalEliminar from '../components/ModalEliminar';
 import FormularioVehiculo from './FormularioVehiculo';
 import { VEHICULO_INICIAL, validarVehiculo, cuerpoVehiculo } from '../utils/formularios';
 import { useAuth } from '../context/AuthContext';
@@ -10,7 +11,9 @@ import { useCatalogos } from '../hooks/useCatalogos';
 import { Mensajes, FilaVacia, Tarjeta } from '../components/Comunes';
 
 function Vehiculos() {
-  const { peticion } = useAuth();
+  const { peticion, usuario } = useAuth();
+  const esAdministrador = usuario?.rol === 'Administrador';
+  const [porEliminar, setPorEliminar] = useState(null);
   const { catalogos, recargarCatalogos } = useCatalogos();
 
   const [vehiculos, setVehiculos] = useState([]);
@@ -121,6 +124,19 @@ function Vehiculos() {
       setError(err.message);
     }
   };
+
+  const eliminar = async (contrasena) => {
+    const datos = await peticion(`/vehiculos/${porEliminar.id_vehiculo}`, {
+      method: 'DELETE',
+      body: { contrasena_administrador: contrasena }
+    });
+    setPorEliminar(null);
+    setMensaje(datos.mensaje);
+    setError('');
+    await cargar();
+  };
+
+  const cerrarEliminar = useCallback(() => setPorEliminar(null), []);
 
   const marcasDistintas = new Set(vehiculos.map((v) => v.id_marca)).size;
   const clientesConVehiculo = new Set(vehiculos.map((v) => v.id_cliente)).size;
@@ -235,6 +251,11 @@ function Vehiculos() {
                           <button type="button" className="boton-texto" onClick={() => cambiarEstado(v)}>
                             {activo ? 'Desactivar' : 'Activar'}
                           </button>
+                          {esAdministrador && (
+                            <button type="button" className="boton-peligro" onClick={() => setPorEliminar(v)}>
+                              Eliminar
+                            </button>
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -267,6 +288,16 @@ function Vehiculos() {
           onCatalogoActualizado={recargarCatalogos}
         />
       </Modal>
+
+      {porEliminar && (
+        <ModalEliminar
+          abierto
+          titulo={`Eliminar vehículo ${porEliminar?.placas || `${porEliminar?.marca || ''} ${porEliminar?.modelo || ''}`}`}
+          aviso="Se borrará el vehículo junto con todas sus órdenes de servicio, cobros, entregas, solicitudes de piezas y avisos."
+          onCerrar={cerrarEliminar}
+          onConfirmar={eliminar}
+        />
+      )}
     </div>
   );
 }

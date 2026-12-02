@@ -1,5 +1,8 @@
 const pool = require('../db/pool');
 const bcrypt = require('bcrypt');
+const { confirmarContrasenaSesion } = require('../utils/eliminacion');
+
+const ID_ROL_ADMINISTRADOR = 3;
 
 const CAMPOS_USUARIO = `
   u.id_usuario,
@@ -167,6 +170,17 @@ const crearUsuario = async (req, res) => {
       });
     }
 
+    // Para crear un Administrador se pide otra vez la contraseña de quien tiene la sesión
+    if (
+      rol === ID_ROL_ADMINISTRADOR &&
+      !(await confirmarContrasenaSesion(req))
+    ) {
+      return res.status(403).json({
+        ok: false,
+        mensaje: 'Tu contraseña es incorrecta. Escríbela para confirmar la creación del administrador'
+      });
+    }
+
     const hash = await bcrypt.hash(contrasena, 12);
 
     const [resultado] = await pool.execute(
@@ -261,6 +275,18 @@ const actualizarUsuario = async (req, res) => {
       return res.status(403).json({
         ok: false,
         mensaje: 'No puedes cambiar tu propio rol'
+      });
+    }
+
+    // Convertir a un usuario en Administrador también exige la contraseña de quien tiene la sesión
+    if (
+      rol === ID_ROL_ADMINISTRADOR &&
+      Number(actual.id_rol) !== ID_ROL_ADMINISTRADOR &&
+      !(await confirmarContrasenaSesion(req))
+    ) {
+      return res.status(403).json({
+        ok: false,
+        mensaje: 'Tu contraseña es incorrecta. Escríbela para confirmar el cambio a administrador'
       });
     }
 

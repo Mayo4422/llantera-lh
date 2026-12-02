@@ -24,7 +24,7 @@ function SolicitudesPiezas() {
   const { catalogos } = useCatalogos();
 
   const rol = usuario?.rol;
-  const esCaja = rol === 'Cajero' || rol === 'Administrador';
+  const esRecepcion = rol === 'Recepción' || rol === 'Administrador';
   const esTaller = rol === 'Mecánico' || rol === 'Administrador';
 
   const [solicitudes, setSolicitudes] = useState([]);
@@ -147,7 +147,7 @@ function SolicitudesPiezas() {
     const pieza = `${s.cantidad} × ${s.nombre_pieza}`;
     const deshabilitado = ocupado === s.id_solicitud;
 
-    if (estado === ESTADO_SOLICITUD.SOLICITADA && esCaja) {
+    if (estado === ESTADO_SOLICITUD.SOLICITADA && esRecepcion) {
       return (
         <>
           <button type="button" className="boton-texto boton-exito" disabled={deshabilitado}
@@ -191,7 +191,7 @@ function SolicitudesPiezas() {
       <div className="encabezado-pagina">
         <div>
           <h1>Solicitudes de piezas</h1>
-          <p>Comunicación entre taller y caja para el suministro de materiales</p>
+          <p>Comunicación entre taller y recepción para el suministro de materiales</p>
         </div>
 
         {esTaller && (
@@ -215,7 +215,7 @@ function SolicitudesPiezas() {
         <div className="tabla-encabezado">
           <div>
             <h3>Registro de solicitudes</h3>
-            <p>{esCaja ? 'Atiende las piezas que solicita el taller' : 'Seguimiento de tus solicitudes'}</p>
+            <p>{esRecepcion ? 'Atiende las piezas que solicita el taller' : 'Seguimiento de tus solicitudes'}</p>
           </div>
 
           <button type="button" className="boton-icono" onClick={cargar} disabled={cargando}
@@ -292,7 +292,7 @@ function SolicitudesPiezas() {
       <Modal
         abierto={mostrarModal}
         titulo="Nueva solicitud de pieza"
-        descripcion="Caja recibirá una notificación con tu solicitud"
+        descripcion="Recepción recibirá una notificación con tu solicitud"
         onCerrar={cerrarModal}
         onGuardar={guardar}
         guardando={guardando}

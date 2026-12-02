@@ -42,7 +42,7 @@ function botonEstatus(destino, actual) {
     return { texto: 'Estoy esperando una pieza', icono: Clock, clase: 'naranja' };
   }
   if (destino === ESTATUS.TERMINADO) {
-    return { texto: 'Trabajo terminado', icono: CircleCheck, clase: 'verde', confirmar: '¿Terminaste el trabajo? Se avisará a caja para entregar el vehículo.' };
+    return { texto: 'Trabajo terminado', icono: CircleCheck, clase: 'verde', confirmar: '¿Terminaste el trabajo? Se avisará a recepción para entregar el vehículo.' };
   }
   return null;
 }
@@ -118,7 +118,7 @@ function TallerOrden({ idOrden, onRegresar }) {
     const listo = await ejecutar(
       `/ordenes/${idOrden}/diagnostico`,
       { method: 'PATCH', body: { diagnostico: diagnostico.trim() } },
-      'Diagnóstico guardado. Caja ya fue avisada.'
+      'Diagnóstico guardado. Recepción ya fue avisada.'
     );
 
     if (listo) setVerDiagnostico(false);
@@ -136,7 +136,7 @@ function TallerOrden({ idOrden, onRegresar }) {
         method: 'POST',
         body: { id_orden: idOrden, nombre_pieza: pieza.trim(), cantidad, nota: nota.trim() }
       },
-      'Pieza pedida. Caja ya fue avisada.'
+      'Pieza pedida. Recepción ya fue avisada.'
     );
 
     if (listo) {
@@ -183,7 +183,7 @@ function TallerOrden({ idOrden, onRegresar }) {
           <div><dt>Servicio</dt><dd>{orden.categoria}</dd></div>
           <div><dt>Cliente</dt><dd>{orden.cliente}</dd></div>
           <div className="ancho"><dt>Qué dice el cliente</dt><dd>{orden.problema_reportado}</dd></div>
-          {orden.observaciones && <div className="ancho"><dt>Observaciones de caja</dt><dd>{orden.observaciones}</dd></div>}
+          {orden.observaciones && <div className="ancho"><dt>Observaciones de recepción</dt><dd>{orden.observaciones}</dd></div>}
           {orden.diagnostico && <div className="ancho"><dt>Diagnóstico</dt><dd>{orden.diagnostico}</dd></div>}
         </dl>
         <small>{folio(orden.id_orden)}</small>
@@ -223,7 +223,7 @@ function TallerOrden({ idOrden, onRegresar }) {
       )}
 
       {esMia && actual === ESTATUS.TERMINADO && (
-        <p className="taller-exito">Este trabajo está terminado. Caja se encarga del cobro y la entrega.</p>
+        <p className="taller-exito">Este trabajo está terminado. Recepción se encarga del cobro y la entrega.</p>
       )}
 
       {(puedePedir || puedeDiagnosticar) && (
@@ -247,7 +247,7 @@ function TallerOrden({ idOrden, onRegresar }) {
 
       {verPieza && (
         <section className="taller-formulario">
-          <h2>Pedir una pieza a caja</h2>
+          <h2>Pedir una pieza a recepción</h2>
           <label htmlFor="taller-pieza">¿Qué pieza necesitas?</label>
           <input
             id="taller-pieza"
@@ -281,7 +281,7 @@ function TallerOrden({ idOrden, onRegresar }) {
 
           <button type="button" className="taller-boton-grande verde" disabled={ocupado} onClick={pedirPieza}>
             <Send size={28} />
-            Enviar a caja
+            Enviar a recepción
           </button>
         </section>
       )}

@@ -6,6 +6,11 @@ const {
   textoOpcional,
   booleanoEstricto
 } = require('../utils/comun');
+const {
+  confirmarContrasenaSesion,
+  eliminarOrdenesDeVehiculos,
+  enTransaccion
+} = require('../utils/eliminacion');
 
 const REGEX_CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -188,10 +193,49 @@ const cambiarEstadoCliente = async (req, res) => {
   });
 };
 
+// Solo el administrador: borra al cliente con sus vehículos, órdenes, cobros, entregas, solicitudes y avisos
+const eliminarCliente = async (req, res) => {
+  const id = exigirId(req.params.id, 'El cliente');
+  const cliente = await obtenerCliente(id);
+
+  if (!cliente) {
+    throw new ErrorApi(404, 'Cliente no encontrado');
+  }
+
+  if (!(await confirmarContrasenaSesion(req))) {
+    throw new ErrorApi(403, 'Tu contraseña es incorrecta. Escríbela para confirmar la eliminación del cliente');
+  }
+
+  const totales = await enTransaccion(async (conexion) => {
+    const [vehiculos] = await conexion.query(
+      'SELECT id_vehiculo FROM vehiculo WHERE id_cliente = ?',
+      [id]
+    );
+    const ids = vehiculos.map((v) => v.id_vehiculo);
+    const ordenes = await eliminarOrdenesDeVehiculos(conexion, ids);
+
+    await conexion.query('DELETE FROM vehiculo WHERE id_cliente = ?', [id]);
+    await conexion.query('DELETE FROM cliente WHERE id_cliente = ?', [id]);
+
+    return { vehiculos: ids.length, ordenes };
+  });
+
+  const detalle = [];
+  if (totales.vehiculos > 0) detalle.push(`${totales.vehiculos} vehículo(s)`);
+  if (totales.ordenes > 0) detalle.push(`${totales.ordenes} orden(es) de servicio`);
+
+  res.json({
+    ok: true,
+    mensaje: `Cliente ${cliente.nombre_completo} eliminado` +
+      (detalle.length ? ` junto con ${detalle.join(' y ')}` : '')
+  });
+};
+
 module.exports = {
   listarClientes,
   consultarCliente,
   crearCliente,
   actualizarCliente,
-  cambiarEstadoCliente
+  cambiarEstadoCliente,
+  eliminarCliente
 };

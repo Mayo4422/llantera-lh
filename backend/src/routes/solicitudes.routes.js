@@ -8,6 +8,6 @@ router.use(verificarToken);
 
 router.get('/', manejar(c.listarSolicitudes));
 router.post('/', permitirRoles('Administrador', 'Mecánico'), manejar(c.crearSolicitud));
-router.patch('/:id/estado', permitirRoles('Administrador', 'Cajero'), manejar(c.cambiarEstadoSolicitud));
+router.patch('/:id/estado', permitirRoles('Administrador', 'Recepción'), manejar(c.cambiarEstadoSolicitud));
 
 module.exports = router;

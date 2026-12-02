@@ -6,6 +6,11 @@ const {
   textoObligatorio,
   booleanoEstricto
 } = require('../utils/comun');
+const {
+  confirmarContrasenaSesion,
+  eliminarOrdenesDeVehiculos,
+  enTransaccion
+} = require('../utils/eliminacion');
 
 const CAMPOS_VEHICULO = `
   v.id_vehiculo,
@@ -209,10 +214,37 @@ const cambiarEstadoVehiculo = async (req, res) => {
   });
 };
 
+// Solo el administrador: borra el vehículo con sus órdenes, cobros, entregas, solicitudes y avisos
+const eliminarVehiculo = async (req, res) => {
+  const id = exigirId(req.params.id, 'El vehículo');
+  const vehiculo = await obtenerVehiculo(id);
+
+  if (!vehiculo) {
+    throw new ErrorApi(404, 'Vehículo no encontrado');
+  }
+
+  if (!(await confirmarContrasenaSesion(req))) {
+    throw new ErrorApi(403, 'Tu contraseña es incorrecta. Escríbela para confirmar la eliminación del vehículo');
+  }
+
+  const ordenes = await enTransaccion(async (conexion) => {
+    const total = await eliminarOrdenesDeVehiculos(conexion, [id]);
+    await conexion.query('DELETE FROM vehiculo WHERE id_vehiculo = ?', [id]);
+    return total;
+  });
+
+  res.json({
+    ok: true,
+    mensaje: `Vehículo ${vehiculo.placas || `${vehiculo.marca} ${vehiculo.modelo}`} eliminado` +
+      (ordenes > 0 ? ` junto con ${ordenes} orden(es) de servicio` : '')
+  });
+};
+
 module.exports = {
   listarVehiculos,
   consultarVehiculo,
   crearVehiculo,
   actualizarVehiculo,
-  cambiarEstadoVehiculo
+  cambiarEstadoVehiculo,
+  eliminarVehiculo
 };

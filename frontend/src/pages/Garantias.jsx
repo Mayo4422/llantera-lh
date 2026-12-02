@@ -9,7 +9,7 @@ import { fecha, folio } from '../utils/formato';
 
 function Garantias() {
   const { peticion, usuario } = useAuth();
-  const esCaja = usuario?.rol === 'Administrador' || usuario?.rol === 'Cajero';
+  const esRecepcion = usuario?.rol === 'Administrador' || usuario?.rol === 'Recepción';
 
   const [garantias, setGarantias] = useState([]);
   const [cargando, setCargando] = useState(true);
@@ -125,7 +125,7 @@ function Garantias() {
                   columnas={7}
                   icono={ShieldCheck}
                   titulo="No hay servicios entregados para mostrar"
-                  texto="Las garantías aparecen cuando caja confirma la entrega del vehículo."
+                  texto="Las garantías aparecen cuando recepción confirma la entrega del vehículo."
                 />
               ) : (
                 garantias.map((g) => (
@@ -143,7 +143,7 @@ function Garantias() {
                         : <Etiqueta texto="Vencida" color="#DC2626" />}
                     </td>
                     <td>
-                      {esCaja && (
+                      {esRecepcion && (
                         <div className="acciones-tabla">
                           <button type="button" className="boton-icono" title="Ver orden"
                             aria-label={`Ver orden ${folio(g.id_orden)}`} onClick={() => setDetalle(g.id_orden)}>

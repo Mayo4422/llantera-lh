@@ -3,8 +3,13 @@ function FormularioUsuario({
   valores,
   onChange,
   editando = false,
+  rolOriginal = '',
   error = ''
 }) {
+  // Se pide la contraseña al crear un Administrador o al cambiar a alguien a Administrador
+  const pedirConfirmacion =
+    valores.id_rol === '3' && (!editando || rolOriginal !== '3');
+
   function actualizar(event) {
     const { name, value } = event.target;
 
@@ -99,10 +104,35 @@ function FormularioUsuario({
           </option>
 
           <option value="1">Mecánico</option>
-          <option value="2">Cajero</option>
+          <option value="2">Recepción</option>
           <option value="3">Administrador</option>
         </select>
       </div>
+
+      {pedirConfirmacion && (
+        <div className="campo-formulario">
+          <label htmlFor="usuario-confirmacion-admin">
+            Tu contraseña
+          </label>
+
+          <input
+            id="usuario-confirmacion-admin"
+            name="contrasena_administrador"
+            type="password"
+            autoComplete="current-password"
+            placeholder="Escribe tu contraseña para confirmar"
+            value={valores.contrasena_administrador || ''}
+            onChange={actualizar}
+            required
+          />
+
+          <small>
+            {editando
+              ? 'Para cambiar a este usuario a administrador debes confirmar con tu contraseña.'
+              : 'Para agregar un administrador debes confirmar con tu contraseña.'}
+          </small>
+        </div>
+      )}
     </>
   );
 }

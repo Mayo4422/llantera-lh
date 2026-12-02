@@ -34,7 +34,7 @@ const accesos = [
     descripcion: 'Cobrar y entregar vehículos terminados',
     ruta: '/entregas',
     icono: CarFront,
-    roles: ['Administrador', 'Cajero']
+    roles: ['Administrador', 'Recepción']
   },
   {
     titulo: 'Notificaciones',
@@ -56,7 +56,7 @@ function PanelPrincipal() {
   }, [peticion]);
 
   const o = resumen?.ordenes || {};
-  const esCaja = usuario?.rol !== 'Mecánico';
+  const esRecepcion = usuario?.rol !== 'Mecánico';
 
   return (
     <div className="contenedor">
@@ -79,8 +79,8 @@ function PanelPrincipal() {
       <div className="estadisticas">
         <Tarjeta titulo="Piezas por atender" valor={resumen?.piezas_pendientes ?? '—'} icono={Package} />
         <Tarjeta titulo="Esperando refacción" valor={o.esperando_refaccion ?? '—'} icono={Clock} />
-        {esCaja && <Tarjeta titulo="Órdenes por cobrar" valor={resumen?.por_cobrar ?? '—'} icono={Wallet} />}
-        {esCaja && (
+        {esRecepcion && <Tarjeta titulo="Órdenes por cobrar" valor={resumen?.por_cobrar ?? '—'} icono={Wallet} />}
+        {esRecepcion && (
           <Tarjeta
             titulo={`Cobrado hoy (${resumen?.cobros_hoy ?? 0})`}
             valor={resumen ? dinero(resumen.ingreso_hoy) : '—'}
